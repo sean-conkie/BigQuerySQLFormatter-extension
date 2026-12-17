@@ -264,12 +264,17 @@ terminators, and CTE layout.
 UNION modifier checks now use **AM02** instead of **CV12**. Move any UNION-specific
 CV12 settings and `noqa` suppressions to AM02. CV12 continues checking EXCEPT and INTERSECT.
 
+[CV10](https://bigquerysqlformatter.readthedocs.io/en/latest/rules/convention/CV10/)
+prefers single quotes for string and bytes literals without adding escapes.
+Set `rules.CV10.options.preferred_quoted_literal_style` to `double_quotes` or
+`consistent` (match the first literal in the file) to change the preference.
+
 ### Pipe and temporal queries
 
 Pipe queries (including FROM-only inputs) and `FOR SYSTEM_TIME AS OF` support
 RF01-RF06, AL01, AL02, AL04, AL05, AL06, AL08, AL09, AM04, AM05, AM06, AM07,
 LT02-LT04, LT06-LT11, LT15, LT90 (opt-in), LT91, ST01, ST02, ST04, ST07-ST09,
-CV03, CV06, CV07, CV08 and CV12.
+CV03, CV06, CV07, CV08, CV10 and CV12.
 Checks follow each stage's visible table aliases, output aliases and JOIN USING
 columns. RF01 remains disabled by default. Quick fixes, Fix All and formatting
 preserve line endings. LT91 (enabled by default) puts every `|>` on its own line,
@@ -310,6 +315,7 @@ Pipe structure and convention rule coverage:
 - CV07: removes redundant brackets around whole statements, including scripts
   and pipe queries, without changing subqueries or set-operation operands.
 - CV08: RIGHT [OUTER] JOIN (diagnostics only; changing the keyword changes results).
+- CV10: consistent quote style for string and bytes literals.
 - CV12: INTERSECT/EXCEPT require DISTINCT; UNION policy belongs to AM02.
 
 ST09 follows each JOIN stage's visible sources, including an alias introduced by

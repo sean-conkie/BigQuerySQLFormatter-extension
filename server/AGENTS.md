@@ -22,7 +22,9 @@ Follow the root [AGENTS.md](../AGENTS.md) first. Component map and invariants:
 - Preserve SQL meaning, comments, string literals, quoted identifiers and
   BigQuery syntax. Never re-case dataset, table or user-defined function names.
 - Rules must not match inside strings, comments or quoted identifiers; use the
-  token scopes and the source helpers in `rules/source.ts`.
+  token scopes and the source helpers in `rules/source.ts`. CV10 only inspects
+  string and bytes tokens to change delimiters and quote escapes without
+  changing the literal value.
 - Diagnostics and edits use valid ranges and never overlap. Fixes keep the
   document's line endings. Fix All and formatting converge and are idempotent.
 - Malformed or incomplete SQL must not throw. Honour cancellation and publish

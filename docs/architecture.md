@@ -68,9 +68,11 @@ Changes must preserve these; most have dedicated tests.
   from `.bqsqlformatter.json` and are listed in `restrictedConfigurations`.
 - **Case-sensitive names.** Never re-case dataset, table or user-defined function
   names (BigQuery treats them as case-sensitive).
-- **Text safety.** Rules ignore strings, quoted identifiers and comments. Fixes
-  preserve the document's line endings. Formatting and Fix All are idempotent and
-  never edit inside a skipped query block.
+- **Text safety.** Rules ignore strings, quoted identifiers and comments. CV10
+  is the exception for string and bytes tokens: it can change delimiters and
+  quote escapes without changing the literal value. Fixes preserve the document's
+  line endings. Formatting and Fix All are idempotent and never edit inside a
+  skipped query block.
 - **Extended syntax.** Rules run on pipe syntax and `FOR SYSTEM_TIME AS OF` only
   if listed in `pipeQueryRules` (`server/src/linter/parser/queryBlocks.ts`), and
   on modelled `MATCH_RECOGNIZE`/`GRAPH_TABLE` blocks only through `specialQueryRules`

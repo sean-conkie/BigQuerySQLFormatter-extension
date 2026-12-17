@@ -236,6 +236,10 @@
               "type": "object",
               "description": "Remove unnecessary backticks; table paths are skipped by default."
             },
+            "CV10": {
+              "type": "object",
+              "description": "Prefer a consistent quote style for string and bytes literals without adding escapes."
+            },
             "ST09": {
               "type": "object",
               "description": "Order JOIN comparisons by source order (earlier first by default)."
@@ -328,7 +332,7 @@
               },
               "additionalProperties": false
             },
-            "^(?!CP0[1-5]$|RF0[1-6]$|ST09$|LT03$|LT90$)(AL|AM|CP|CV|LT|RF|ST)[0-9]{2}$": {
+            "^(?!CP0[1-5]$|CV10$|RF0[1-6]$|ST09$|LT03$|LT90$)(AL|AM|CP|CV|LT|RF|ST)[0-9]{2}$": {
               "type": "object",
               "properties": {
                 "enabled": {
@@ -348,6 +352,42 @@
                 },
                 "options": {
                   "type": "object",
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            "^CV10$": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "default": true
+                },
+                "severity": {
+                  "type": "string",
+                  "enum": [
+                    "error",
+                    "warning",
+                    "information",
+                    "hint",
+                    "off"
+                  ],
+                  "default": "warning"
+                },
+                "options": {
+                  "type": "object",
+                  "properties": {
+                    "preferred_quoted_literal_style": {
+                      "type": "string",
+                      "enum": [
+                        "single_quotes",
+                        "double_quotes",
+                        "consistent"
+                      ],
+                      "default": "single_quotes"
+                    }
+                  },
                   "additionalProperties": false
                 }
               },

@@ -94,6 +94,14 @@ export const operatorLayoutOptions = {
   },
 } as const satisfies OptionDefinitions;
 
+export const quotedLiteralOptions = {
+  preferred_quoted_literal_style: {
+    type: 'string',
+    enum: ['single_quotes', 'double_quotes', 'consistent'],
+    default: 'single_quotes',
+  },
+} as const satisfies OptionDefinitions;
+
 export const ruleOptionSchemas: Readonly<Record<string, OptionDefinitions>> = {
   LT03: operatorLayoutOptions,
   CP01: capitalisationOptions,
@@ -101,6 +109,7 @@ export const ruleOptionSchemas: Readonly<Record<string, OptionDefinitions>> = {
   CP03: capitalisationOptions,
   CP04: capitalisationOptions,
   CP05: capitalisationOptions,
+  CV10: quotedLiteralOptions,
   RF02: qualificationOptions,
   RF03: consistencyOptions,
   RF04: keywordIdentifierOptions,

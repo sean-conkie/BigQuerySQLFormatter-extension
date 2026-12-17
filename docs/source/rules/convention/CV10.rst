@@ -1,0 +1,54 @@
+========================================
+Rule: Use Consistent Quotes for Literals
+========================================
+
+**Rule Code:** ``CV10``
+
+**Name:** ``quoted_literals``
+
+Overview
+--------
+
+Use a consistent quote style for GoogleSQL string and bytes literals. This rule
+is enabled by default and prefers single quotes.
+
+Explanation
+-----------
+
+Anti-pattern: Mixed quote styles
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. code-block:: sql
+
+    select "abc", 'def', "it's";
+
+Best Practice: Prefer single quotes without adding escapes
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. code-block:: sql
+
+    select 'abc', 'def', "it's";
+
+Quick Fix, Fix All and formatting preserve the literal value and keep the
+original quote style when conversion would require more escapes. Raw and
+triple-quoted literals change only when their content contains no quotes of the
+preferred kind. Prefix spelling and triple quoting are preserved. Comments,
+backtick identifiers and skipped query blocks are not changed.
+
+Configuration
+-------------
+
+Set ``preferred_quoted_literal_style`` under ``rules.CV10.options``:
+
+- ``single_quotes`` (default): prefer single quotes.
+- ``double_quotes``: prefer double quotes.
+- ``consistent``: follow the first string or bytes literal in the file.
+
+Disable the rule with ``"CV10": { "enabled": false }`` in rule settings, or
+suppress a literal with ``-- noqa: CV10`` on the line where it starts.
+
+Groups:
+-------
+
+- ``all``
+- ``convention``
