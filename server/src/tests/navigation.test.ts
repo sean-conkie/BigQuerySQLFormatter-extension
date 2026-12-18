@@ -1,4 +1,6 @@
 import { strict as assert } from 'node:assert';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import {
   CancellationTokenSource,
   DefinitionRequest,
@@ -15,7 +17,7 @@ import { startTestServer } from './serverProcess';
 describe('GoogleSQL code navigation', function () {
   this.timeout(15000);
   let server: ReturnType<typeof startTestServer>;
-  const uri = 'file:///navigation.bqsql';
+  const uri = pathToFileURL(join(__dirname, 'navigation.bqsql')).href;
   const textDocument = { uri };
 
   beforeEach(async () => {
