@@ -28,8 +28,8 @@ export function keyword(token: SourceToken | undefined, value: string): boolean 
   return token !== undefined && !token.literal && token.value.toUpperCase() === value;
 }
 
-export function sourceTokens(cache: DocumentCache): SourceToken[] {
-  return tokenizeSource(cache.getText());
+export function sourceTokens(cache: DocumentCache, blockComments?: Range[]): SourceToken[] {
+  return tokenizeSource(cache.getText(), blockComments);
 }
 
 const sourcePattern =
@@ -48,13 +48,21 @@ export function schemaPositionAllowed(text: string, offset: number): boolean {
   return true;
 }
 
-export function tokenizeSource(text: string): SourceToken[] {
+export function tokenizeSource(text: string, blockComments?: Range[]): SourceToken[] {
   const result: SourceToken[] = [];
   const document = TextDocument.create('', 'googlesql', 0, text);
   // Highlighting can lose string scopes after incomplete or unsupported SQL.
   // Shield literals independently before interpreting structural punctuation.
   for (const match of text.matchAll(sourcePattern)) {
-    if (match.groups?.comment !== undefined) continue;
+    if (match.groups?.comment !== undefined) {
+      if (blockComments && match[0].startsWith('/*')) {
+        blockComments.push({
+          start: document.positionAt(match.index),
+          end: document.positionAt(match.index + match[0].length),
+        });
+      }
+      continue;
+    }
     result.push({
       value: match[0],
       range: { start: document.positionAt(match.index), end: document.positionAt(match.index + match[0].length) },

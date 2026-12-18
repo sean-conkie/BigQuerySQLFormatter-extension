@@ -13,6 +13,10 @@ import { checkCancellation } from './cancellation';
 
 const documentLinters = new Map<string, Linter>();
 
+export function parsedDocument(uri: string, version: number) {
+  return documentLinters.get(uri)?.parsedDocument(uri, version);
+}
+
 export function getDocumentLinter(uri: string, settings: ServerSettings): Linter {
   let linter = documentLinters.get(uri);
   if (!linter) {

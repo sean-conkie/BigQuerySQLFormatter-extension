@@ -15,8 +15,11 @@ export interface Identifier {
   dashed: boolean;
 }
 
-export function identifiers(tokens: SourceToken[], cache: DocumentCache): Identifier[] {
-  const resolver = new QueryScopeResolver(tokens);
+export function identifiers(
+  tokens: SourceToken[],
+  cache: DocumentCache,
+  resolver = new QueryScopeResolver(tokens),
+): Identifier[] {
   const { excluded, ctes, tables } = resolver.identifierRoles();
   const aliases = new Map<string, Identifier['role']>();
   const positions = new Map(tokens.map((token, index) => [identifierKey(token), index]));

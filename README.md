@@ -38,6 +38,15 @@ from the Visual Studio Code Marketplace.
 Requires Visual Studio Code 1.91 or newer. Open a BigQuery-specific file or
 select **GoogleSQL** as the document language to start linting.
 
+## Code navigation
+
+The Outline, breadcrumbs and **Go to Symbol in Editor** show SQL statements
+and their common table expressions (CTEs). Fold multiline statements,
+subqueries, `CASE` expressions, script blocks and block comments. Use
+**Go to Definition** or **Find All References** on local CTE names and table
+aliases, including JOIN and pipe aliases. Navigation is offline; it does not
+look up datasets, tables or functions in BigQuery.
+
 ## BigQuery integration
 
 BigQuery access is **off by default**. Opt-in dry runs validate syntax, tables,

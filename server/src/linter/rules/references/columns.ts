@@ -28,7 +28,7 @@ export function columnReferences(
   resolver: QueryScopeResolver,
 ): ColumnReference[] {
   const columns = new Set(
-    identifiers(tokens, cache)
+    identifiers(tokens, cache, resolver)
       .filter(({ role }) => role === 'column')
       .map(({ token }) => identifierKey(token)),
   );
