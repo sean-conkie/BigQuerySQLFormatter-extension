@@ -1,37 +1,45 @@
 # Changelog
 
-## Unreleased
+## 0.10.0 - 2026-12-18
 
 ### Notable changes
 
-- CV10 (`convention.quoted_literals`) is enabled by default. Quick Fix, Fix All
-  and formatting prefer single quotes for string and bytes literals without
-  changing their values or adding escapes. Set
-  `rules.CV10.options.preferred_quoted_literal_style` to `double_quotes` or
-  `consistent` to change the style, or set `rules.CV10.enabled` to `false` to
-  disable the rule.
-- CV07 (`convention.statement_brackets`) is enabled by default. Quick Fix,
-  Fix All and formatting remove redundant brackets around whole statements,
-  including pipe queries and statements in scripting blocks, while preserving
-  comments and line endings.
+Formatting and Fix All now change more of your SQL by default. Each rule can be
+turned off in the rule settings, for example `"CV10": { "enabled": false }`.
 
-- LT09, LT10, LT11, AL05 and ST08 now offer Quick Fixes and participate in
-  formatting and Fix All by default: split SELECT and pipe projection targets,
-  move SELECT modifiers onto the SELECT line, put traditional set operators on
-  separate lines, qualify columns with an unambiguous table alias, and remove
-  redundant DISTINCT parentheses. Comments and ambiguous or result-changing
-  rewrites are left alone. AL05 respects RF03's unqualified-reference option.
+- **Consistent quotes for strings (new CV10, on by default).** String and bytes
+  literals use single quotes, unless switching would need extra escapes, so
+  `"abc"` becomes `'abc'` but `"it's"` stays as it is. The value of a string
+  never changes. To prefer double quotes, or whichever style the file uses
+  first, set `"CV10": { "options": { "preferred_quoted_literal_style":
+  "double_quotes" } }` (or `"consistent"`).
+- **No brackets around whole statements (new CV07, on by default).**
+  `(select a from t);` becomes `select a from t;`, including pipe queries and
+  statements inside scripting blocks. Brackets that are only part of a
+  statement, such as `UNION` operands, are left alone.
+- **Five more rules now fix what they report**, through Quick Fix, Fix All and
+  Format Document:
+  - LT09 puts each SELECT target (and each pipe SELECT, EXTEND or AGGREGATE
+    item) on its own line.
+  - LT10 moves `DISTINCT`, `ALL` and `AS STRUCT` onto the SELECT line.
+  - LT11 puts `UNION`, `INTERSECT` and `EXCEPT` on their own line.
+  - AL05 adds the table alias to unqualified columns when there's only one
+    table to choose from. It makes no change if RF03 is set to `unqualified`.
+  - ST08 turns `DISTINCT(a)` into `DISTINCT a`. `DISTINCT (a, b)` is left
+    alone, because removing those brackets would change the result.
+
+  Fixes that would mean guessing, or could change a query's results, aren't
+  made.
 
 ### Added
 
-- GoogleSQL outline, breadcrumbs and folding, plus Go to Definition and Find
-  All References for local CTEs and table aliases, including pipe aliases.
-- Diagnostic quick actions to disable a rule for its starting line using
-  `noqa`, and to open its rule documentation, including in pipe queries.
-
-### Fixed
-
-- Corrected documentation title underlines to eliminate Sphinx build warnings.
+- **Code navigation:** Outline view, breadcrumbs and folding for statements,
+  CTEs, subqueries, CASE and scripting blocks and block comments, plus
+  **Go to Definition** and **Find All References** for CTE names and table
+  aliases, including pipe aliases.
+- **Two new quick actions on every diagnostic:** *Disable CODE for this line*
+  adds the rule to a `-- noqa:` comment on that line, and *Show documentation*
+  opens the rule's page.
 
 ## 0.9.0 - 2026-11-20
 
