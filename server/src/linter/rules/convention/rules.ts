@@ -16,6 +16,7 @@ import { IsNull } from './CV05';
 import { Terminator } from './CV06';
 import { StatementBrackets } from './CV07';
 import { LeftJoin } from './CV08';
+import { QuotedLiterals } from './CV10';
 import { AllDistinct } from './CV12';
 import { SpacesNotTabs } from './CV13';
 import type { FileMap } from '../../parser';
@@ -29,6 +30,7 @@ export const classes = [
   Terminator,
   StatementBrackets,
   LeftJoin,
+  QuotedLiterals,
   AllDistinct,
   SpacesNotTabs,
 ];

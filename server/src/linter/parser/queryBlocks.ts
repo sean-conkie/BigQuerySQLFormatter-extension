@@ -122,6 +122,7 @@ export const pipeQueryRules = new Set([
   'CV06',
   'CV07',
   'CV08',
+  'CV10',
   'CV12',
 ]);
 

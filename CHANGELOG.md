@@ -4,6 +4,12 @@
 
 ### Notable changes
 
+- CV10 (`convention.quoted_literals`) is enabled by default. Quick Fix, Fix All
+  and formatting prefer single quotes for string and bytes literals without
+  changing their values or adding escapes. Set
+  `rules.CV10.options.preferred_quoted_literal_style` to `double_quotes` or
+  `consistent` to change the style, or set `rules.CV10.enabled` to `false` to
+  disable the rule.
 - CV07 (`convention.statement_brackets`) is enabled by default. Quick Fix,
   Fix All and formatting remove redundant brackets around whole statements,
   including pipe queries and statements in scripting blocks, while preserving
