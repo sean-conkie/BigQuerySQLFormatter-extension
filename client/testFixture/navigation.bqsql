@@ -1,0 +1,5 @@
+WITH input AS (
+  SELECT 1 AS id
+)
+SELECT src.id
+FROM input AS src;

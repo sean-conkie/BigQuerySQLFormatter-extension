@@ -8,6 +8,8 @@ import {
 
 interface ValidationJob {
   source: CancellationTokenSource;
+  done: Promise<void>;
+  finish: () => void;
   timer?: ReturnType<typeof setTimeout>;
 }
 
@@ -22,7 +24,11 @@ export class ValidationScheduler {
 
   schedule(uri: string, validate: (token: CancellationToken) => Promise<PublishDiagnosticsParams>, delay = 0): void {
     this.cancel(uri);
-    const job: ValidationJob = { source: new CancellationTokenSource() };
+    let finish!: () => void;
+    const done = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    const job: ValidationJob = { source: new CancellationTokenSource(), done, finish };
     this.jobs.set(uri, job);
     const run = () => {
       job.timer = undefined;
@@ -41,6 +47,7 @@ export class ValidationScheduler {
           }
         })
         .finally(() => {
+          job.finish();
           job.source.dispose();
           if (this.jobs.get(uri) === job) this.jobs.delete(uri);
           if (this.pending.get(uri) === pending) this.pending.delete(uri);
@@ -54,10 +61,15 @@ export class ValidationScheduler {
     }
   }
 
+  settled(uri: string): Promise<void> | undefined {
+    return this.jobs.get(uri)?.done;
+  }
+
   cancel(uri: string): void {
     const job = this.jobs.get(uri);
     if (!job) return;
     job.source.cancel();
+    job.finish();
     if (job.timer !== undefined) {
       clearTimeout(job.timer);
       job.source.dispose();

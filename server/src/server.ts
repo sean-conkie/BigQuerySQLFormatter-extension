@@ -30,7 +30,7 @@ import {
   parseSettings,
   type ServerSettings,
 } from './settings';
-import { closeTextDocument, validateTextDocument } from './validate';
+import { closeTextDocument, parsedDocument, validateTextDocument } from './validate';
 import { createDocumentCodeActions, formatDocument } from './formatting';
 import { sourceFixAllKind } from './linter/linter';
 import { CompletionBuilder } from './completions';
@@ -40,6 +40,7 @@ import { ValidationScheduler } from './validationScheduler';
 import { awaitWithCancellation, checkCancellation } from './cancellation';
 import { GrammarLoader } from './linter/grammarLoader';
 import { tokenizeSource } from './linter/rules/source';
+import { navigation } from './navigation';
 
 const connection = createConnection(ProposedFeatures.all);
 
@@ -136,6 +137,10 @@ connection.onInitialize(async (params: InitializeParams) => {
       documentFormattingProvider: true,
       documentRangeFormattingProvider: true,
       hoverProvider: true,
+      documentSymbolProvider: true,
+      foldingRangeProvider: true,
+      definitionProvider: true,
+      referencesProvider: true,
     },
   };
   if (hasWorkspaceFolderCapability) {
@@ -234,9 +239,9 @@ connection.onCodeAction(async (params: CodeActionParams, token): Promise<CodeAct
   return actions;
 });
 
-function ensureCurrentDocument(document: TextDocument, version: number): void {
+function ensureCurrentDocument(document: TextDocument, version: number, operation = 'fixes'): void {
   if (documents.get(document.uri) !== document || document.version !== version) {
-    throw new ResponseError(LSPErrorCodes.ContentModified, 'Document changed while computing fixes.');
+    throw new ResponseError(LSPErrorCodes.ContentModified, `Document changed while computing ${operation}.`);
   }
 }
 
@@ -254,6 +259,48 @@ async function formatting(uri: string, range: Range | undefined, token: Cancella
 
 connection.onDocumentFormatting((params, token) => formatting(params.textDocument.uri, undefined, token));
 connection.onDocumentRangeFormatting((params, token) => formatting(params.textDocument.uri, params.range, token));
+
+async function documentNavigation<T>(
+  uri: string,
+  token: CancellationToken,
+  read: (result: Awaited<ReturnType<typeof navigation>>) => T | Promise<T>,
+) {
+  checkCancellation(token);
+  const document = documents.get(uri);
+  if (document?.languageId !== 'googlesql') return undefined;
+  const { version } = document;
+  let snapshot = parsedDocument(uri, version);
+  if (!snapshot) {
+    const pending = validations.settled(uri);
+    if (pending) await awaitWithCancellation(pending, token);
+    ensureCurrentDocument(document, version, 'navigation');
+    snapshot = parsedDocument(uri, version);
+  }
+  if (!snapshot) return undefined;
+  const result = await read(await navigation(snapshot, token));
+  ensureCurrentDocument(document, version, 'navigation');
+  checkCancellation(token);
+  return result;
+}
+
+connection.onDocumentSymbol(
+  async ({ textDocument }, token) =>
+    (await documentNavigation(textDocument.uri, token, (result) => result.symbols)) ?? [],
+);
+connection.onFoldingRanges(
+  async ({ textDocument }, token) =>
+    (await documentNavigation(textDocument.uri, token, (result) => result.folds)) ?? [],
+);
+connection.onDefinition(
+  async ({ textDocument, position }, token) =>
+    (await documentNavigation(textDocument.uri, token, (result) => result.definition(position, token))) ?? null,
+);
+connection.onReferences(
+  async ({ textDocument, position, context }, token) =>
+    (await documentNavigation(textDocument.uri, token, (result) =>
+      result.references(position, context.includeDeclaration, token),
+    )) ?? [],
+);
 
 const schemaProvider: SchemaProvider = (request, token) =>
   connection.sendRequest<SchemaResponse>('bigquerySQLFormatter/schema', request, token);

@@ -10,12 +10,13 @@ import type {
   TextDocumentItem,
   TextDocumentContentChangeEvent,
   VersionedTextDocumentIdentifier,
+  Range,
 } from 'vscode-languageserver';
 import { CancellationToken } from 'vscode-languageserver';
 import { checkCancellation, yieldToEventLoop } from '../../cancellation';
 import { findToken } from './utils';
 import { TextDocument } from 'vscode-languageserver-textdocument';
-import { sourceTokens } from '../rules/source';
+import { sourceTokens, type SourceToken } from '../rules/source';
 import { pipeClauses, unsupportedQuery } from './pipe';
 import { QueryScopeResolver } from '../scope';
 import { specialSources } from './specialSources';
@@ -51,6 +52,15 @@ type LineMap = Map<number, string>;
  */
 export type FileMap = { [key: number]: StatementAST };
 
+export interface ParsedDocument {
+  uri: string;
+  version: number;
+  ast: FileMap;
+  source: SourceToken[];
+  blockComments: Range[];
+  cache: DocumentCache;
+}
+
 /**
  * Object for parsing SQL code
  * @name Parser
@@ -61,6 +71,11 @@ export class Parser {
    */
   readonly ignoreScopes: string[] = ['comment.line.double-dash.sql', 'punctuation.definition.comment.sql'];
   grammar: Grammar | null = null;
+  private snapshot?: ParsedDocument;
+
+  parsedDocument(uri: string, version: number): ParsedDocument | undefined {
+    return this.snapshot?.uri === uri && this.snapshot.version === version ? this.snapshot : undefined;
+  }
 
   /**
    * Initializes the parser by loading the grammar for GoogleSQL.
@@ -146,10 +161,12 @@ export class Parser {
    * @returns A file map where each key is the index of the statement and the value is the parsed statement object.
    */
   private async parseStatements(textDocument: TextDocumentItem, token: CancellationToken): Promise<FileMap> {
-    const tokens = [...globalTokenCache.get(textDocument.uri)!.tokens].flatMap((line) => line.tokens);
+    const cache = globalTokenCache.get(textDocument.uri)!;
+    const tokens = [...cache.tokens].flatMap((line) => line.tokens);
     const statements = this.splitSource(textDocument.text, tokens);
     const fileMap: FileMap = {};
-    const source = sourceTokens(globalTokenCache.get(textDocument.uri)!);
+    const blockComments: Range[] = [];
+    const source = sourceTokens(cache, blockComments);
 
     for (let i = 0; i < statements.length; i++) {
       await yieldToEventLoop(token);
@@ -177,6 +194,15 @@ export class Parser {
       fileMap[i] = s;
     }
 
+    checkCancellation(token);
+    this.snapshot = {
+      uri: textDocument.uri,
+      version: textDocument.version,
+      ast: fileMap,
+      source,
+      blockComments,
+      cache,
+    };
     return fileMap;
   }
 

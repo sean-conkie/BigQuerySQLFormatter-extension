@@ -73,6 +73,10 @@ export class Linter {
   private readonly parser = new Parser();
   private readonly skippedRanges = new Map<string, Map<string, Range[]>>();
 
+  parsedDocument(uri: string, version: number) {
+    return this.parser.parsedDocument(uri, version);
+  }
+
   constructor(settings: ServerSettings) {
     this.settings = settings;
     this._initialiseRules();

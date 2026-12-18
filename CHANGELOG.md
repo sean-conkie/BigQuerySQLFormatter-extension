@@ -24,6 +24,8 @@
 
 ### Added
 
+- GoogleSQL outline, breadcrumbs and folding, plus Go to Definition and Find
+  All References for local CTEs and table aliases, including pipe aliases.
 - Diagnostic quick actions to disable a rule for its starting line using
   `noqa`, and to open its rule documentation, including in pipe queries.
 

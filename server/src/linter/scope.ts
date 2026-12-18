@@ -343,7 +343,7 @@ export class QueryScopeResolver {
             index > start &&
             index < end &&
             keyword(token, 'AS') &&
-            (keyword(tokens[index + 1], 'SELECT') || keyword(tokens[index + 1], 'WITH')),
+            ['SELECT', 'WITH', 'FROM'].some((word) => keyword(tokens[index + 1], word)),
         );
         if (as >= 0) {
           this.readRegion(as + 1, end, parent, statement);
@@ -589,6 +589,7 @@ export class QueryScopeResolver {
           {
             ...anonymous(stage),
             alias: stage.kind === 'relation' ? stage.alias?.value.replace(/^`|`$/g, '') : undefined,
+            aliasToken: stage.kind === 'relation' ? stage.alias : undefined,
           },
         ];
         aliases = [];
